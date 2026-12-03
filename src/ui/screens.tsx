@@ -12,8 +12,8 @@ export function Title() {
     <div className="title">
       <div className="title-top">
         <p className="kicker">A single-player coding RPG</p>
-        <h1>Code of <span>Meridaeia</span></h1>
-        <p className="tagline">The Great Compiler has fallen. Answer with knowledge. Strike with code.</p>
+        <h1>Code of Meridaeia</h1>
+        <p className="tagline">The Great Compiler has fallen, and every right answer you give strikes back with code.</p>
       </div>
       <div className="title-bottom">
         <button className="btn primary big" data-testid="begin" onClick={begin}>
@@ -69,13 +69,12 @@ export function HeroSelect() {
 
   return (
     <div className="panel hero-panel" style={{ ['--accent' as string]: info.accent }}>
-      <p className="kicker">Choose your champion · {ENV_NAMES[envForProgress(profile.storyProgress)]}</p>
+      <p className="kicker">Choose your champion for {ENV_NAMES[envForProgress(profile.storyProgress)]}</p>
       <div className="carousel-head">
         <button className="arrow" aria-label="Previous" onClick={() => step(-1)}>‹</button>
         <div className="carousel-name">
-          <span className="badge">{info.tag}</span>
           <h2 data-testid="hero-name">{info.name}</h2>
-          <h3>{info.cls}</h3>
+          <h3>{info.tag}, {info.cls}</h3>
         </div>
         <button className="arrow" aria-label="Next" data-testid="hero-next" onClick={() => step(1)}>›</button>
       </div>
@@ -120,7 +119,7 @@ export function ChapterSelect() {
   const def = HEROES[hero];
   return (
     <div className="panel hero-panel" style={{ ['--accent' as string]: def.accent }}>
-      <p className="kicker">{def.cls} · {def.tag}</p>
+      <p className="kicker">{def.tag}, {def.cls}</p>
       <h2>{def.name}</h2>
       <p className="desc">Each chapter is a battle. Clear it with at least 50% accuracy — and your barrier intact — to unlock the next.</p>
       <div className="chapters">
@@ -133,7 +132,7 @@ export function ChapterSelect() {
               <b>{open ? (done ? '★' : n) : '🔒'}</b>
               <span>
                 <strong>Chapter {n}: {CHAPTER_NAMES[n - 1]}</strong>
-                <small>{count} questions · {done ? 'Completed — replay any time' : open ? 'Ready' : 'Complete the previous chapter'}</small>
+                <small>{count} questions — {done ? 'Completed — replay any time' : open ? 'Ready' : 'Complete the previous chapter'}</small>
               </span>
             </button>
           );

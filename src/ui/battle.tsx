@@ -69,6 +69,7 @@ export function BattleScreen() {
   const monster = MONSTERS[run.monster];
   const low = run.timeLeft <= 10 && !feedback;
   const correctDisplay = run.order.indexOf(q.correctAnswer);
+  const whyWrong = !run.wasCorrect && run.picked != null && run.picked >= 0 ? q.wrongReasons?.[run.order[run.picked]] : undefined;
 
   return (
     <>
@@ -100,7 +101,7 @@ export function BattleScreen() {
       <div className="panel question-panel">
         <div className="q-head">
           <span className={`badge diff-${q.difficulty}`}>{q.difficulty}</span>
-          <span className="where">{ENV_NAMES[run.env]} · Chapter {run.chapter}</span>
+          <span className="where">{ENV_NAMES[run.env]}, chapter {run.chapter}</span>
         </div>
         <p className="q-text" data-testid="question">{q.question}</p>
         <Code code={q.code} />
@@ -130,7 +131,7 @@ export function BattleScreen() {
             <button className="btn" data-testid="hint" onClick={useHint} disabled={gold < BALANCE.hintCost}>
               💡 Hint <small>−{BALANCE.hintCost} 🪙</small>
             </button>
-            <span className="keys">Keys: 1–4 answer · H hint</span>
+            <span className="keys">Press 1–4 to answer, H for a hint</span>
           </div>
         )}
 
@@ -138,15 +139,16 @@ export function BattleScreen() {
           <div className={`feedback ${run.wasCorrect ? 'good' : 'bad'}`} data-testid="feedback">
             <h4>
               {run.wasCorrect
-                ? `${run.lastCrit ? 'Critical strike! ' : 'Correct! '}${run.lastDamage} damage · +${run.lastXP} XP`
+                ? `${run.lastCrit ? 'Critical strike! ' : 'Correct! '}${run.lastDamage} damage and +${run.lastXP} XP`
                 : run.picked === -1 ? "Time's up!" : run.graceSaved ? 'Wrong — but your Second Chance held!' : 'Wrong! The monster strikes your barrier.'}
             </h4>
+            {whyWrong && <p className="why-wrong"><b>Why “{q.options[run.order[run.picked!]]}” is wrong:</b> {whyWrong}</p>}
             <p>{q.explanation}</p>
             <p className="virtue">“{run.virtue}”</p>
             {run.loot && (
               <div className={`loot rarity-${run.loot.rarity}`} data-testid="loot">
                 <b>🗡️ {monster.name} slain!</b>
-                <span>{run.loot.label} drop: <strong>{run.loot.item}</strong> · +{run.loot.gold} 🪙</span>
+                <span>{run.loot.label} drop: <strong>{run.loot.item}</strong> and +{run.loot.gold} 🪙</span>
                 {run.loot.lore && <small>📜 {run.loot.lore.unlocks} — “{run.loot.lore.text}”</small>}
               </div>
             )}
@@ -209,7 +211,7 @@ export function BossScreen() {
       <div className="panel question-panel boss-panel">
         <div className="q-head">
           <span className="badge diff-hard">Trial {boss.index + 1}</span>
-          <span className="where">{ENV_NAMES.throne} · type your answer</span>
+          <span className="where">{ENV_NAMES.throne}: type your answer</span>
         </div>
         <p className="q-text" data-testid="boss-question">{q.question}</p>
         <Code code={q.code} />
@@ -223,7 +225,7 @@ export function BossScreen() {
         {!feedback && (
           <div className="row">
             <button className="btn" type="button" data-testid="boss-hint" onClick={hint} disabled={hintsLeft <= 0 || gold < BALANCE.hintCost}>
-              💡 Hint <small>−{BALANCE.hintCost} 🪙 · {hintsLeft} left</small>
+              💡 Hint <small>−{BALANCE.hintCost} 🪙, {hintsLeft} left</small>
             </button>
             <span className="keys">Fewer hints = harder hits (up to 190)</span>
           </div>

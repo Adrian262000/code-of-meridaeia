@@ -28,7 +28,7 @@ function statLine(item: ShopItem): string {
   if (s.goldMultiplier) parts.push(`+${Math.round((s.goldMultiplier - 1) * 100)}% gold`);
   if (s.xpMultiplier) parts.push(`+${Math.round((s.xpMultiplier - 1) * 100)}% XP`);
   if (s.timerBonus) parts.push(`+${s.timerBonus}s timer`);
-  return parts.join(' · ');
+  return parts.join(', ');
 }
 
 function Window({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
@@ -74,7 +74,7 @@ function Shop() {
               <p>{CONSUMABLE_NOTES[item.id] ?? item.description}</p>
               <small>{statLine(item)}{consumable && count > 0 ? `In bag: ${count}` : ''}</small>
               <button className="btn primary" data-testid={`buy-${item.id}`} disabled={!owned && profile.gold < item.price} onClick={() => buy(item.id)}>
-                {equipped ? 'Equipped ✓' : owned ? 'Equip' : `Buy · ${item.price} 🪙`}
+                {equipped ? 'Equipped ✓' : owned ? 'Equip' : `Buy for ${item.price} 🪙`}
               </button>
             </div>
           );
@@ -103,7 +103,7 @@ function Skills() {
                   <p>{skill.description}</p>
                   <small>Level {level} / {skill.maxLevel}</small>
                   <button className="btn primary" data-testid={`skill-${skill.id}`} disabled={maxed || profile.xp < skill.cost} onClick={() => upgrade(skill.id)}>
-                    {maxed ? 'Mastered ✓' : `Learn · ${skill.cost} ✦`}
+                    {maxed ? 'Mastered ✓' : `Learn for ${skill.cost} ✦`}
                   </button>
                 </div>
               );
@@ -189,7 +189,7 @@ function Codex() {
       {tab === 'heroes' && (
         <div className="entries">
           {MAIN_HEROES.map((h) => (
-            <article key={h}><img src={HEROES[h].portrait} alt="" loading="lazy" /><div><b>{STORIES[h].heroName}</b><small>{STORIES[h].title} · {STORIES[h].race}</small><p>{STORIES[h].fullBackstory}</p></div></article>
+            <article key={h}><img src={HEROES[h].portrait} alt="" loading="lazy" /><div><b>{STORIES[h].heroName}</b><small>{STORIES[h].title}, {STORIES[h].race}</small><p>{STORIES[h].fullBackstory}</p></div></article>
           ))}
         </div>
       )}
@@ -219,7 +219,7 @@ function Sheet() {
         <div><b>{profile.stats.monstersSlain}</b><span>Slain</span></div>
       </div>
       <h3>Equipped</h3>
-      <p className="note">⚔️ {gear('weapons')} · 🛡️ {gear('armor')} · 💍 {gear('accessories')}</p>
+      <p className="note">⚔️ {gear('weapons')}   🛡️ {gear('armor')}   💍 {gear('accessories')}</p>
       <h3>Accuracy by hero</h3>
       <ul className="bars">
         {MAIN_HEROES.map((h) => {

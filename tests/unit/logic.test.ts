@@ -128,3 +128,18 @@ describe('loot', () => {
     expect(loot.rarity).toBe('legendary');
   });
 });
+
+describe('wrong-answer reasons', () => {
+  it('test_wrong_reasons_match_options_when_present', () => {
+    const all = Object.values(QUESTIONS).flat();
+    const withReasons = all.filter((q) => q.wrongReasons);
+    expect(withReasons.length).toBeGreaterThan(0);
+    for (const q of withReasons) {
+      expect(q.wrongReasons!.length, q.id).toBe(q.options.length);
+      q.wrongReasons!.forEach((r, i) => {
+        if (i === q.correctAnswer) expect(r, q.id).toBe('');
+        else expect(r.trim().length, `${q.id} option ${i}`).toBeGreaterThan(0);
+      });
+    }
+  });
+});

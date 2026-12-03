@@ -29,6 +29,8 @@ export interface Question {
   code: string | null;
   options: string[];
   correctAnswer: number;
+  /** Optional: one reason per option (same order as options) saying why it is wrong; '' for the correct one. */
+  wrongReasons?: string[];
   explanation: string;
 }
 
