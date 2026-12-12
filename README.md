@@ -33,6 +33,7 @@ Import this repository in Vercel and pick this branch. `vercel.json` already set
 | `src/game/` | Rules (`logic.ts`), game state and saving (`store.ts`), sound (`audio.ts`) |
 | `src/three/` | 3D heroes, monsters, arenas, animation and battle choreography |
 | `src/ui/` | Menus, battle panel, shop, skills, codex, settings |
+| `public/assets/models/` | Rigged 3D model files (.glb). Grom is the free CC0 KayKit Barbarian by Kay Lousberg; see `CREDITS.md` there |
 | `legacy/` | The original 2D game, kept for reference (not deployed) |
 
 ---

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { HeroKey } from '../data';
 import { Humanoid, type RigCfg } from './Humanoid';
 import { Bob, P, Spin, type Ctl } from './kit';
+import { GROM_GLB, GlbHero } from './GlbHero';
 
 type Side = 1 | -1;
 
@@ -405,7 +406,8 @@ export function Mara({ ctl, twist, boss = false }: HeroProps & { boss?: boolean 
 
 export function HeroModel({ hero, ctl, twist = 0 }: { hero: HeroKey; ctl: Ctl; twist?: number }) {
   switch (hero) {
-    case 'java': return <Grom ctl={ctl} twist={twist} />;
+    // Grom uses a rigged model file; the shape-built Grom shows while it loads or if it fails.
+    case 'java': return <GlbHero cfg={GROM_GLB} ctl={ctl} twist={twist} fallback={<Grom ctl={ctl} twist={twist} />} />;
     case 'cpp': return <Malloc ctl={ctl} twist={twist} />;
     case 'networking': return <Handshake ctl={ctl} twist={twist} />;
     case 'dataEngineering': return <Artemis ctl={ctl} twist={twist} />;
