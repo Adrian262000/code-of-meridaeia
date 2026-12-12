@@ -100,7 +100,24 @@ export interface Results {
   cleared: boolean;
 }
 
-export interface Settings { music: boolean; sfx: boolean; volume: number; quality: 'high' | 'low' }
+export interface Settings {
+  music: boolean; sfx: boolean; volume: number; quality: 'high' | 'low';
+  /** True once the player has flipped the graphics switch themselves. */
+  qualityPicked?: boolean;
+}
+
+/**
+ * Phones, tablets and low-memory machines start on low graphics (no shadows,
+ * no glow, lower resolution). Players can still switch to high in Settings.
+ */
+export function defaultQuality(): 'high' | 'low' {
+  if (typeof window === 'undefined') return 'high';
+  const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const small = Math.min(window.screen?.width ?? 9999, window.screen?.height ?? 9999) < 768;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const weak = (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
+  return touch || small || weak ? 'low' : 'high';
+}
 
 interface State {
   profile: Profile;
@@ -205,7 +222,7 @@ export const useGame = create<State>()(
   persist(
     (set, get) => ({
       profile: newProfile(),
-      settings: { music: true, sfx: true, volume: 0.35, quality: 'high' },
+      settings: { music: true, sfx: true, volume: 0.35, quality: defaultQuality() },
       lastHero: 'java',
 
       screen: 'title',
@@ -690,6 +707,7 @@ export const useGame = create<State>()(
 
       setSettings(patch) {
         const settings = { ...get().settings, ...patch };
+        if ('quality' in patch) settings.qualityPicked = true;
         set({ settings });
         audio.configure(settings);
       },
@@ -723,7 +741,13 @@ export const useGame = create<State>()(
           ...current,
           ...data,
           profile: { ...newProfile(), ...(data.profile ?? {}) },
-          settings: { ...current.settings, ...(data.settings ?? {}) },
+          settings: {
+            ...current.settings,
+            ...(data.settings ?? {}),
+            // Older saves stored "high" for everyone. Unless the player chose it
+            // themselves, use the device's own default instead.
+            quality: data.settings?.qualityPicked ? data.settings.quality : current.settings.quality,
+          },
         };
       },
     },

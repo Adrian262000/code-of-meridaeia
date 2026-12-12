@@ -1,6 +1,6 @@
 // The six battlegrounds, built from shapes: sky, fog, light, ground, the
 // rune-ringed arena, and scenery unique to each region.
-import { useMemo, useRef, type ReactNode } from 'react';
+import { memo, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
@@ -196,7 +196,7 @@ function Torch({ c }: { c: string }) {
   );
 }
 
-function Scenery({ env, look }: { env: EnvKey; look: EnvLook }): ReactNode {
+const Scenery = memo(function Scenery({ env, look }: { env: EnvKey; look: EnvLook }): ReactNode {
   const place = (items: ReturnType<typeof scatter>, render: (k: number, i: number) => ReactNode, scale = 1) =>
     items.map((it, i) => (
       <group key={i} position={[it.x, 0, it.z]} rotation={[0, it.rot, 0]} scale={it.s * scale}>{render(it.k, i)}</group>
@@ -296,7 +296,7 @@ function Scenery({ env, look }: { env: EnvKey; look: EnvLook }): ReactNode {
         </>
       );
   }
-}
+});
 
 /** `danger` runs 0 (safe) to 1 (barrier nearly gone): the light closes in as it rises. */
 export function Environment({ env, danger = 0, shadows = true }: { env: EnvKey; danger?: number; shadows?: boolean }) {
@@ -316,7 +316,9 @@ export function Environment({ env, danger = 0, shadows = true }: { env: EnvKey; 
       />
       <pointLight position={[0, 4.5, -5.5]} color={look.rim} intensity={46} distance={22} decay={2} />
       <pointLight position={[0, 3.5, 6.5]} color="#fff2e6" intensity={90 * calm} distance={20} decay={2} />
-      {danger > 0.3 && <pointLight position={[0, 1.5, 2]} color="#ff2030" intensity={30 * danger} distance={14} decay={2} />}
+      {/* Always mounted, dimmed to zero when safe. Adding or removing a light
+          mid-fight forces every material to rebuild, which froze the game on a hit. */}
+      <pointLight position={[0, 1.5, 2]} color="#ff2030" intensity={danger > 0.3 ? 30 * danger : 0} distance={14} decay={2} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={mat(look.ground, { ro: 0.95, flat: false, rim: false })}>
         <circleGeometry args={[70, 48]} />

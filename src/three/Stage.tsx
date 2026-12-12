@@ -147,6 +147,7 @@ function Projectile({ shot }: { shot: Shot }) {
     if (!g) return;
     const k = (now() - shot.t0) / IMPACT.projectile;
     g.visible = shot.active && k >= 0 && k <= 1;
+    if (light.current) light.current.intensity = g.visible ? 30 : 0;
     if (!g.visible) return;
     g.position.lerpVectors(shot.from, shot.to, k);
     g.position.y += Math.sin(k * Math.PI) * 0.35;
@@ -154,14 +155,16 @@ function Projectile({ shot }: { shot: Shot }) {
     g.scale.set(shot.arrow ? 0.5 : 1, shot.arrow ? 2.6 : 1.4, shot.arrow ? 0.5 : 1);
     material.color.set(shot.color).multiplyScalar(3);
     halo.color.set(shot.color);
-    if (light.current) light.current.color.set(shot.color);
+    if (light.current) { light.current.color.set(shot.color); light.current.position.copy(g.position); }
   });
   return (
-    <group ref={group} visible={false}>
-      <mesh geometry={GEO.gem} material={material} scale={[0.22, 0.6, 0.22]} />
-      <mesh geometry={GEO.sphere} material={halo} scale={0.7} />
-      <pointLight ref={light} intensity={30} distance={8} decay={2} />
-    </group>
+    <>
+      <group ref={group} visible={false}>
+        <mesh geometry={GEO.gem} material={material} scale={[0.22, 0.6, 0.22]} />
+        <mesh geometry={GEO.sphere} material={halo} scale={0.7} />
+      </group>
+      <pointLight ref={light} intensity={0} distance={8} decay={2} />
+    </>
   );
 }
 
@@ -169,18 +172,19 @@ function Projectile({ shot }: { shot: Shot }) {
 interface Floater { id: number; text: string; cls: string; x: number; y: number }
 
 function Battle() {
-  const run = useGame((s) => s.run);
-  const boss = useGame((s) => s.boss);
+  // Pick single fields, never the whole run: the run object is replaced every
+  // second by the timer, and subscribing to it re-rendered the whole fight.
+  const boss = useGame((s) => !!s.boss);
   const action = useGame((s) => s.action);
   const results = useGame((s) => s.results);
-  const heroKey: HeroKey = run?.hero ?? boss?.hero ?? 'java';
-  const enemyId = run ? run.monsterId : -1;
-  const monster = run?.monster ?? 'goblin';
+  const heroKey: HeroKey = useGame((s) => s.run?.hero ?? s.boss?.hero ?? 'java');
+  const enemyId = useGame((s) => (s.run ? s.run.monsterId : -1));
+  const monster = useGame((s) => s.run?.monster ?? 'goblin');
   const enemyAccent = boss ? '#d264ff' : MONSTERS[monster].accent;
   const heroAccent = HEROES[heroKey].accent;
 
   const heroCtl = useMemo(() => newCtl('spawn'), [heroKey]);
-  const enemyCtl = useMemo(() => newCtl('spawn'), [enemyId, !!boss]);
+  const enemyCtl = useMemo(() => newCtl('spawn'), [enemyId, boss]);
   const bursts = useRef<BurstHandle>(null);
   const impact = useRef<ImpactHandle>(null);
   const flash = useRef<THREE.PointLight>(null);
@@ -387,20 +391,22 @@ function CameraRig({ framing }: { framing: Framing }) {
 /* ---------------- stage ---------------- */
 export function Stage({ shadows }: { shadows: boolean }) {
   const screen = useGame((s) => s.screen);
-  const run = useGame((s) => s.run);
-  const boss = useGame((s) => s.boss);
+  // Single fields only (see Battle): the timer replaces the run object every second.
+  const hasRun = useGame((s) => !!s.run);
+  const boss = useGame((s) => !!s.boss);
+  const runEnv = useGame((s) => s.run?.env);
+  const fightId = useGame((s) => (s.boss ?? s.run)?.fightId);
+  const barrier = useGame((s) => (s.boss ? s.boss.barrier / s.boss.maxBarrier : s.run ? s.run.barrier / s.run.maxBarrier : 1));
   const browse = useGame((s) => s.browse);
   const hero = useGame((s) => s.hero);
   const storyProgress = useGame((s) => s.profile.storyProgress);
   const wide = useLayout() === 'wide';
 
-  const fighting = !!(run || boss) && (screen === 'battle' || screen === 'boss' || screen === 'results');
+  const fighting = (hasRun || boss) && (screen === 'battle' || screen === 'boss' || screen === 'results');
   const env: EnvKey = fighting
-    ? (boss ? 'throne' : run!.env)
+    ? (boss ? 'throne' : runEnv!)
     : screen === 'title' ? 'gates' : browse === 'boss' ? 'throne' : envForProgress(storyProgress);
-  const danger = fighting
-    ? 1 - (boss ? boss.barrier / boss.maxBarrier : run!.barrier / run!.maxBarrier)
-    : 0;
+  const danger = fighting ? 1 - barrier : 0;
 
   let framing: Framing;
   if (fighting) {
@@ -422,7 +428,7 @@ export function Stage({ shadows }: { shadows: boolean }) {
     <>
       <CameraRig framing={framing} />
       <Environment env={env} danger={danger} shadows={shadows} />
-      {fighting ? <Battle key={(boss ?? run)!.fightId} /> : <Showcase who={who} rune={ENV_RUNE[env]} />}
+      {fighting ? <Battle key={fightId} /> : <Showcase who={who} rune={ENV_RUNE[env]} />}
     </>
   );
 }
